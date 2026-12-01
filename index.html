@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>絶対色感ゲーム | Absolute Color Sense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 画面①：スタート画面 -->
+    <section id="screen-start" class="screen active" aria-labelledby="app-title">
+      <div class="start-hero">
+        <div class="brand-badge">RGB COLOR CHALLENGE</div>
+        <h1 id="app-title" class="game-title">
+          <span class="title-main">絶対色感ゲーム</span>
+          <span class="title-sub">ABSOLUTE COLOR SENSE</span>
+        </h1>
+        <p class="hero-desc">
+          お題のVividカラーをRGB（0〜255）で再現しよう。<br>
+          全5問・制限時間60秒・各問1回まで再挑戦可能！
+        </p>
+      </div>
+
+      <div class="card difficulty-card">
+        <h2 class="section-label">難易度を選択</h2>
+        <div class="difficulty-options" role="radiogroup" aria-label="難易度選択">
+          <button type="button" class="diff-btn selected" data-difficulty="EASY" aria-pressed="true">
+            <div class="diff-header">
+              <span class="diff-name">EASY</span>
+              <span class="diff-tag">プレビューあり</span>
+            </div>
+            <p class="diff-desc">「あなたが作る色」を見ながらお題の色に近づけます。</p>
+          </button>
+
+          <button type="button" class="diff-btn" data-difficulty="HARD" aria-pressed="false">
+            <div class="diff-header">
+              <span class="diff-name">HARD</span>
+              <span class="diff-tag diff-tag-hard">プレビュー非表示</span>
+            </div>
+            <p class="diff-desc">作る色を見ずに、お題の色とRGBの数値感覚だけで挑戦します。</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="card rules-summary">
+        <div class="rule-item">
+          <span class="rule-key">問題数</span>
+          <span class="rule-val">全5問（Vividカラー）</span>
+        </div>
+        <div class="rule-item">
+          <span class="rule-key">制限時間</span>
+          <span class="rule-val">60秒（時間切れで自動回答）</span>
+        </div>
+        <div class="rule-item">
+          <span class="rule-key">再挑戦</span>
+          <span class="rule-val">1問につき1回まで</span>
+        </div>
+        <div class="rule-item">
+          <span class="rule-key">スコア</span>
+          <span class="rule-val">RGB差分の絶対値合計（0が最高）</span>
+        </div>
+      </div>
+
+      <button type="button" id="btn-start" class="btn btn-primary btn-lg">
+        ゲームスタート
+      </button>
+    </section>
+
+    <!-- 画面②：ゲーム画面 -->
+    <section id="screen-game" class="screen" aria-label="ゲームプレイ画面">
+      <header class="game-header">
+        <div class="header-top">
+          <div class="header-title-wrap">
+            <span class="header-title">絶対色感ゲーム</span>
+            <span id="game-diff-badge" class="badge badge-easy">EASY</span>
+            <span id="game-retry-badge" class="badge badge-retry hidden">再挑戦</span>
+          </div>
+          <div id="game-progress" class="progress-pill">第1問 / 5問</div>
+        </div>
+        <div class="timer-bar-row">
+          <div class="timer-display" id="timer-display" aria-live="off">
+            <span class="timer-icon" aria-hidden="true">⏱</span>
+            <span id="timer-text" class="mono">01:00</span>
+          </div>
+          <div class="timer-track" aria-hidden="true">
+            <div id="timer-fill" class="timer-fill"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="color-stage" id="color-stage">
+        <div class="color-panel">
+          <span class="color-label">お題の色</span>
+          <div id="target-color-box" class="color-box" aria-label="お題の色"></div>
+        </div>
+        <div class="color-panel" id="player-color-panel">
+          <span class="color-label">あなたが作る色</span>
+          <div id="player-color-box" class="color-box" aria-label="あなたが作る色"></div>
+        </div>
+      </div>
+
+      <div class="card rgb-controls">
+        <!-- R -->
+        <div class="rgb-row rgb-r">
+          <div class="rgb-row-top">
+            <label for="input-r" class="rgb-channel-label">
+              <span class="channel-dot"></span>R <span class="channel-sub">Red</span>
+            </label>
+            <div class="rgb-num-group">
+              <button type="button" class="step-btn" data-channel="r" data-delta="-1" aria-label="Rを1減らす">−</button>
+              <input type="number" id="input-r" class="rgb-input mono" min="0" max="255" inputmode="numeric" pattern="[0-9]*" value="128" aria-label="Rの数値">
+              <button type="button" class="step-btn" data-channel="r" data-delta="1" aria-label="Rを1増やす">＋</button>
+            </div>
+          </div>
+          <input type="range" id="slider-r" class="rgb-slider slider-r" min="0" max="255" value="128" aria-label="Rのスライダー">
+        </div>
+
+        <!-- G -->
+        <div class="rgb-row rgb-g">
+          <div class="rgb-row-top">
+            <label for="input-g" class="rgb-channel-label">
+              <span class="channel-dot"></span>G <span class="channel-sub">Green</span>
+            </label>
+            <div class="rgb-num-group">
+              <button type="button" class="step-btn" data-channel="g" data-delta="-1" aria-label="Gを1減らす">−</button>
+              <input type="number" id="input-g" class="rgb-input mono" min="0" max="255" inputmode="numeric" pattern="[0-9]*" value="128" aria-label="Gの数値">
+              <button type="button" class="step-btn" data-channel="g" data-delta="1" aria-label="Gを1増やす">＋</button>
+            </div>
+          </div>
+          <input type="range" id="slider-g" class="rgb-slider slider-g" min="0" max="255" value="128" aria-label="Gのスライダー">
+        </div>
+
+        <!-- B -->
+        <div class="rgb-row rgb-b">
+          <div class="rgb-row-top">
+            <label for="input-b" class="rgb-channel-label">
+              <span class="channel-dot"></span>B <span class="channel-sub">Blue</span>
+            </label>
+            <div class="rgb-num-group">
+              <button type="button" class="step-btn" data-channel="b" data-delta="-1" aria-label="Bを1減らす">−</button>
+              <input type="number" id="input-b" class="rgb-input mono" min="0" max="255" inputmode="numeric" pattern="[0-9]*" value="128" aria-label="Bの数値">
+              <button type="button" class="step-btn" data-channel="b" data-delta="1" aria-label="Bを1増やす">＋</button>
+            </div>
+          </div>
+          <input type="range" id="slider-b" class="rgb-slider slider-b" min="0" max="255" value="128" aria-label="Bのスライダー">
+        </div>
+      </div>
+
+      <button type="button" id="btn-submit" class="btn btn-primary btn-lg">
+        回答する
+      </button>
+    </section>
+
+    <!-- 画面③：回答結果画面 -->
+    <section id="screen-result" class="screen" aria-label="回答結果画面">
+      <div class="result-header">
+        <div class="result-meta">
+          <span id="result-progress" class="progress-pill">第1問 / 5問</span>
+          <span id="result-diff-badge" class="badge badge-easy">EASY</span>
+          <span id="result-timeup-badge" class="badge badge-timeup hidden">TIME UP</span>
+        </div>
+        <h2 class="result-title">採点結果</h2>
+      </div>
+
+      <div class="card result-score-card">
+        <div class="score-main-row">
+          <div class="score-block">
+            <span class="score-caption">スコア（RGB差分合計）</span>
+            <div id="result-score" class="score-value mono">0</div>
+            <span class="score-hint">0に近いほど高評価</span>
+          </div>
+          <div class="rank-block">
+            <span class="score-caption">評価</span>
+            <div id="result-rank" class="rank-badge rank-s">S</div>
+            <span id="result-rank-label" class="rank-text">神の絶対色感</span>
+          </div>
+        </div>
+        <div id="result-first-note" class="first-score-note hidden"></div>
+      </div>
+
+      <div class="color-stage result-colors">
+        <div class="color-panel">
+          <span class="color-label">正解の色</span>
+          <div id="res-target-box" class="color-box"></div>
+          <div id="res-target-rgb" class="rgb-code mono">RGB(0, 0, 0)</div>
+        </div>
+        <div class="color-panel">
+          <span class="color-label">回答した色</span>
+          <div id="res-player-box" class="color-box"></div>
+          <div id="res-player-rgb" class="rgb-code mono">RGB(0, 0, 0)</div>
+        </div>
+      </div>
+
+      <div class="card diff-breakdown">
+        <h3 class="section-label">RGB値と差分</h3>
+        <div class="diff-table">
+          <div class="diff-row-item">
+            <span class="ch-tag ch-r">R</span>
+            <span class="diff-vals mono">正解 <strong id="diff-target-r">0</strong> / 回答 <strong id="diff-player-r">0</strong></span>
+            <span class="diff-delta mono" id="diff-delta-r">±0</span>
+          </div>
+          <div class="diff-row-item">
+            <span class="ch-tag ch-g">G</span>
+            <span class="diff-vals mono">正解 <strong id="diff-target-g">0</strong> / 回答 <strong id="diff-player-g">0</strong></span>
+            <span class="diff-delta mono" id="diff-delta-g">±0</span>
+          </div>
+          <div class="diff-row-item">
+            <span class="ch-tag ch-b">B</span>
+            <span class="diff-vals mono">正解 <strong id="diff-target-b">0</strong> / 回答 <strong id="diff-player-b">0</strong></span>
+            <span class="diff-delta mono" id="diff-delta-b">±0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" id="btn-retry" class="btn btn-secondary btn-lg">
+          この問題に再挑戦する（残り1回）
+        </button>
+        <button type="button" id="btn-next" class="btn btn-primary btn-lg">
+          次の問題へ
+        </button>
+      </div>
+    </section>
+
+    <!-- 画面④：最終結果画面 -->
+    <section id="screen-final" class="screen" aria-label="最終結果画面">
+      <div class="final-header">
+        <div class="final-badges">
+          <span class="brand-badge">FINAL RESULT</span>
+          <span id="final-diff-badge" class="badge badge-easy">EASY</span>
+        </div>
+        <h2 class="result-title">最終結果</h2>
+      </div>
+
+      <div class="card final-summary-card">
+        <div class="final-rank-wrap">
+          <span class="score-caption">総合評価（平均スコア基準）</span>
+          <div id="final-rank" class="rank-badge rank-lg rank-s">S</div>
+          <div id="final-rank-label" class="final-rank-title">神の絶対色感</div>
+          <p id="final-rank-comment" class="final-rank-comment"></p>
+        </div>
+
+        <div class="final-stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">平均スコア</span>
+            <span id="final-avg" class="stat-value mono">0.0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">合計スコア</span>
+            <span id="final-total" class="stat-value mono">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card final-list-card">
+        <h3 class="section-label">5問の結果一覧</h3>
+        <div id="final-question-list" class="question-list"></div>
+      </div>
+
+      <button type="button" id="btn-play-again" class="btn btn-primary btn-lg">
+        もう一度遊ぶ
+      </button>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
