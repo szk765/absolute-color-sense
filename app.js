@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  function init() {
   const TOTAL_QUESTIONS = 5;
   const TIME_LIMIT_SECONDS = 60;
   const DEFAULT_RGB = { r: 128, g: 128, b: 128 };
@@ -201,9 +202,9 @@
   }
 
   function showScreen(name) {
-    Object.values(screens).forEach((el) => el.classList.remove('active'));
+    Object.keys(screens).forEach((key) => screens[key].classList.remove('active'));
     screens[name].classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
   }
 
   function applyDifficultyBadge(el, difficulty) {
@@ -526,4 +527,11 @@
     stopTimer();
     showScreen('start');
   });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();

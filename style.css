@@ -63,6 +63,7 @@ body {
 .app-shell {
   width: 100%;
   max-width: 480px;
+  min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
   padding: max(14px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
@@ -209,8 +210,8 @@ body {
 
 /* Start Screen */
 #screen-start.active {
-  flex: 1;
-  justify-content: center;
+  margin: auto 0;
+  padding: 12px 0;
   gap: 22px;
 }
 
@@ -230,10 +231,16 @@ body {
   font-size: 2.15rem;
   font-weight: 900;
   letter-spacing: 0.04em;
-  background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #a5b4fc 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #f8fafc;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .title-main {
+    background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #a5b4fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 .title-sub {
