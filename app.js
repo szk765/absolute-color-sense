@@ -9,7 +9,6 @@
     difficulty: 'EASY',
     currentIndex: 0,
     questions: [],
-    isRetryAttempt: false,
     currentRgb: { ...DEFAULT_RGB },
     timerId: null,
     endTimeMs: 0,
@@ -30,7 +29,6 @@
 
   // Game screen
   const gameDiffBadge = document.getElementById('game-diff-badge');
-  const gameRetryBadge = document.getElementById('game-retry-badge');
   const gameProgress = document.getElementById('game-progress');
   const timerDisplay = document.getElementById('timer-display');
   const timerText = document.getElementById('timer-text');
@@ -61,12 +59,10 @@
   const resultScore = document.getElementById('result-score');
   const resultRank = document.getElementById('result-rank');
   const resultRankLabel = document.getElementById('result-rank-label');
-  const resultFirstNote = document.getElementById('result-first-note');
   const resTargetBox = document.getElementById('res-target-box');
   const resPlayerBox = document.getElementById('res-player-box');
   const resTargetRgb = document.getElementById('res-target-rgb');
   const resPlayerRgb = document.getElementById('res-player-rgb');
-  const btnRetry = document.getElementById('btn-retry');
   const btnNext = document.getElementById('btn-next');
 
   // Final screen
@@ -149,9 +145,7 @@
       const light = 44 + Math.floor(Math.random() * 15); // 44% - 58%
       list.push({
         target: hslToRgb(hue, sat, light),
-        firstAttempt: null,
-        finalAttempt: null,
-        retried: false
+        attempt: null
       });
     }
     return list;
@@ -202,7 +196,7 @@
       rank: 'D',
       className: 'rank-d',
       label: 'もう一歩！',
-      comment: '再挑戦やEASYモードでRGBの混ざり方に慣れていきましょう！'
+      comment: 'EASYモードでRGBの混ざり方に慣れていきましょう！'
     };
   }
 
@@ -292,11 +286,10 @@
   function startNewGame() {
     state.currentIndex = 0;
     state.questions = generateVividQuestions(TOTAL_QUESTIONS);
-    startRound(false);
+    startRound();
   }
 
-  function startRound(isRetry) {
-    state.isRetryAttempt = isRetry;
+  function startRound() {
     state.isRoundActive = true;
     state.currentRgb = { ...DEFAULT_RGB };
 
@@ -305,7 +298,6 @@
     // Header
     applyDifficultyBadge(gameDiffBadge, state.difficulty);
     gameProgress.textContent = `第${state.currentIndex + 1}問 / ${TOTAL_QUESTIONS}問`;
-    gameRetryBadge.classList.toggle('hidden', !isRetry);
 
     // Color Stage (EASY shows player color, HARD hides it)
     targetColorBox.style.backgroundColor = rgbCss(question.target);
@@ -344,14 +336,7 @@
       score,
       isTimeUp
     };
-
-    if (!state.isRetryAttempt) {
-      question.firstAttempt = attempt;
-      question.finalAttempt = attempt;
-    } else {
-      question.retried = true;
-      question.finalAttempt = attempt;
-    }
+    question.attempt = attempt;
 
     renderQuestionResult(question, attempt);
     showScreen('result');
@@ -367,13 +352,6 @@
     resultRank.textContent = rankInfo.rank;
     resultRank.className = `rank-badge ${rankInfo.className}`;
     resultRankLabel.textContent = rankInfo.label;
-
-    if (state.isRetryAttempt && question.firstAttempt) {
-      resultFirstNote.textContent = `初回スコア: ${question.firstAttempt.score} → 再挑戦: ${attempt.score}（正式スコア確定）`;
-      resultFirstNote.classList.remove('hidden');
-    } else {
-      resultFirstNote.classList.add('hidden');
-    }
 
     resTargetBox.style.backgroundColor = rgbCss(question.target);
     resPlayerBox.style.backgroundColor = rgbCss(attempt.rgb);
@@ -392,10 +370,6 @@
       deltaEl.classList.toggle('exact', d === 0);
     });
 
-    // Retry button is shown only if retry has not been used on this question yet
-    const canRetry = !question.retried && !state.isRetryAttempt;
-    btnRetry.classList.toggle('hidden', !canRetry);
-
     const isLast = state.currentIndex >= TOTAL_QUESTIONS - 1;
     btnNext.textContent = isLast ? '最終結果を見る' : '次の問題へ';
   }
@@ -403,7 +377,7 @@
   function renderFinalResult() {
     applyDifficultyBadge(finalDiffBadge, state.difficulty);
 
-    const totalScore = state.questions.reduce((sum, q) => sum + q.finalAttempt.score, 0);
+    const totalScore = state.questions.reduce((sum, q) => sum + q.attempt.score, 0);
     const avgScore = totalScore / TOTAL_QUESTIONS;
     const rankInfo = getRankInfo(avgScore);
 
@@ -430,8 +404,8 @@
       swTarget.style.backgroundColor = rgbCss(q.target);
       const swPlayer = document.createElement('div');
       swPlayer.className = 'q-swatch';
-      swPlayer.title = `回答: ${formatRgb(q.finalAttempt.rgb)}`;
-      swPlayer.style.backgroundColor = rgbCss(q.finalAttempt.rgb);
+      swPlayer.title = `回答: ${formatRgb(q.attempt.rgb)}`;
+      swPlayer.style.backgroundColor = rgbCss(q.attempt.rgb);
       swatches.append(swTarget, swPlayer);
 
       const info = document.createElement('div');
@@ -445,14 +419,7 @@
       numSpan.textContent = `第${idx + 1}問`;
       titleRow.appendChild(numSpan);
 
-      if (q.retried) {
-        const retryTag = document.createElement('span');
-        retryTag.className = 'q-mini-tag';
-        retryTag.textContent = '再挑戦';
-        titleRow.appendChild(retryTag);
-      }
-
-      if (q.finalAttempt.isTimeUp) {
+      if (q.attempt.isTimeUp) {
         const tuTag = document.createElement('span');
         tuTag.className = 'q-mini-tag timeup';
         tuTag.textContent = 'TIME UP';
@@ -464,7 +431,7 @@
       const targetLine = document.createElement('span');
       targetLine.textContent = `正解: ${q.target.r}, ${q.target.g}, ${q.target.b}`;
       const playerLine = document.createElement('span');
-      playerLine.textContent = `回答: ${q.finalAttempt.rgb.r}, ${q.finalAttempt.rgb.g}, ${q.finalAttempt.rgb.b}`;
+      playerLine.textContent = `回答: ${q.attempt.rgb.r}, ${q.attempt.rgb.g}, ${q.attempt.rgb.b}`;
       rgbSub.append(targetLine, playerLine);
 
       info.append(titleRow, rgbSub);
@@ -475,15 +442,8 @@
 
       const scoreEl = document.createElement('span');
       scoreEl.className = 'q-score mono';
-      scoreEl.textContent = `${q.finalAttempt.score}`;
+      scoreEl.textContent = `${q.attempt.score}`;
       right.appendChild(scoreEl);
-
-      if (q.retried && q.firstAttempt) {
-        const firstSub = document.createElement('span');
-        firstSub.className = 'q-first-sub mono';
-        firstSub.textContent = `初回: ${q.firstAttempt.score}`;
-        right.appendChild(firstSub);
-      }
 
       item.append(left, right);
       finalQuestionList.appendChild(item);
@@ -552,16 +512,10 @@
     submitAnswer(false);
   });
 
-  btnRetry.addEventListener('click', () => {
-    const question = state.questions[state.currentIndex];
-    if (question.retried) return;
-    startRound(true);
-  });
-
   btnNext.addEventListener('click', () => {
     if (state.currentIndex < TOTAL_QUESTIONS - 1) {
       state.currentIndex += 1;
-      startRound(false);
+      startRound();
     } else {
       renderFinalResult();
       showScreen('final');

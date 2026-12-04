@@ -147,12 +147,6 @@ body {
   border: 1px solid rgba(244, 63, 94, 0.4);
 }
 
-.badge-retry {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.38);
-}
-
 .badge-timeup {
   background: rgba(239, 68, 68, 0.22);
   color: #fca5a5;
@@ -213,33 +207,29 @@ body {
   filter: brightness(1.07);
 }
 
-.btn-secondary {
-  background: rgba(245, 158, 11, 0.14);
-  color: #fcd34d;
-  border: 1.5px solid rgba(245, 158, 11, 0.45);
-}
-
-.btn-secondary:hover {
-  background: rgba(245, 158, 11, 0.22);
-}
-
 /* Start Screen */
+#screen-start.active {
+  flex: 1;
+  justify-content: center;
+  gap: 22px;
+}
+
 .start-hero {
   text-align: center;
-  padding: 14px 4px 4px;
+  padding: 0 4px;
 }
 
 .game-title {
-  margin: 12px 0 8px;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .title-main {
-  font-size: 2rem;
+  font-size: 2.15rem;
   font-weight: 900;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #a5b4fc 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -254,25 +244,23 @@ body {
   color: var(--text-muted);
 }
 
-.hero-desc {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-
 .difficulty-options {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
 .diff-btn {
   width: 100%;
-  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
   background: rgba(15, 23, 42, 0.8);
   border: 2px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 14px;
+  padding: 16px 10px;
   color: var(--text-main);
   font-family: inherit;
   cursor: pointer;
@@ -281,7 +269,7 @@ body {
 }
 
 .diff-btn:active {
-  transform: scale(0.99);
+  transform: scale(0.98);
 }
 
 .diff-btn.selected {
@@ -296,16 +284,9 @@ body {
   box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.25), 0 8px 20px rgba(244, 63, 94, 0.14);
 }
 
-.diff-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-
 .diff-name {
   font-family: 'Inter', sans-serif;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 900;
   letter-spacing: 0.06em;
 }
@@ -322,39 +303,6 @@ body {
 .diff-tag-hard {
   background: rgba(244, 63, 94, 0.18);
   color: #fda4af;
-}
-
-.diff-desc {
-  margin: 0;
-  font-size: 0.84rem;
-  color: var(--text-muted);
-}
-
-.rules-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
-}
-
-.rule-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.86rem;
-}
-
-.rule-key {
-  color: var(--text-muted);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.rule-val {
-  color: var(--text-main);
-  font-weight: 700;
-  text-align: right;
 }
 
 /* Game Screen */
@@ -744,16 +692,6 @@ body {
   color: var(--text-main);
 }
 
-.first-score-note {
-  font-size: 0.82rem;
-  color: #cbd5e1;
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  text-align: center;
-}
-
 .result-colors .color-box {
   height: 102px;
 }
@@ -979,11 +917,6 @@ body {
   font-size: 1.15rem;
   font-weight: 800;
   color: #ffffff;
-}
-
-.q-first-sub {
-  font-size: 0.7rem;
-  color: var(--text-dim);
 }
 
 @media (max-width: 375px) {
